@@ -36,6 +36,8 @@ public class Tela extends JFrame {
                 editarTab.preencherLista();
             else if(menu.getSelectedIndex() == 2)
                 consultarTab.consultar();
+            else if (menu.getSelectedIndex() == 3)
+                compromissosTab.carregarCompromissos();
         });
 
         this.add(menu);
