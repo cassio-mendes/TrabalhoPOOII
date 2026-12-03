@@ -8,8 +8,11 @@ import java.awt.*;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 public class PainelConsulta extends JPanel {
+
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + PainelConsulta.class.getName());
 
     private JRadioButton antigosRBtn, recentesRBtn, concluidosRBtn, pendentesRBtn;
     private ButtonGroup grupoOrdenacao, grupoSituacao;
@@ -154,15 +157,24 @@ public class PainelConsulta extends JPanel {
     }
 
     public void consultar() {
+        LOGGER.finer("Iniciando consulta pela interface. Ordem: " + ORDEM
+                        + ", filtro: " + FILTRO
+                        + ", pesquisa informada: " + !PESQUISA.isEmpty() + ".");
+
         command.setOrdem(ORDEM);
         command.setFiltro(FILTRO);
         command.setPesquisa(PESQUISA);
         ArrayList<Compromisso> lista = (ArrayList<Compromisso>) command.execute();
 
         if(lista == null) {
+            LOGGER.warning("A consulta não retornou uma lista para exibição.");
+
             JOptionPane.showMessageDialog(null, "Erro ao consultar compromissos", "ERRO",
                     JOptionPane.ERROR_MESSAGE);
-        } else definirTexto(lista);
+        } else {
+            LOGGER.fine("Resultado da consulta exibido na tela.");
+            definirTexto(lista);
+        };
     }
 
     private void definirTexto(ArrayList<Compromisso> lista) {

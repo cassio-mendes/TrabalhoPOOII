@@ -9,8 +9,10 @@ import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.logging.Logger;
 
 public class PainelEdicao extends JPanel {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + PainelEdicao.class.getName());
 
     private PainelComponentes componentes;
 
@@ -83,8 +85,11 @@ public class PainelEdicao extends JPanel {
         salvarBtn.setBounds(100, 575, 100, 30);
         salvarBtn.setFocusPainted(false);
         salvarBtn.addActionListener(e -> {
+            LOGGER.fine("Evento: usuário solicitou salvar alterações.");
 
             if(listaCompromissos.isSelectionEmpty()) {
+                LOGGER.fine("Edição não iniciada: nenhum compromisso foi selecionado.");
+
                 JOptionPane.showMessageDialog(null, "Por favor, selecione um compromisso na lista",
                         "Compromisso faltando", JOptionPane.WARNING_MESSAGE);
                 return;
@@ -98,6 +103,8 @@ public class PainelEdicao extends JPanel {
 
             //Informações faltando (a descrição é opcional)
             if(nome.isEmpty() || data.isEmpty() || horario.isEmpty() || contato.isEmpty() || telefone.isEmpty()) {
+                LOGGER.fine("Validação de edição recusada, campos obrigatórios vazios.");
+
                 JOptionPane.showMessageDialog(null, "Por favor, preencha todos os dados do " +
                         "compromisso (a descrição é opcional)", "Dados faltando", JOptionPane.WARNING_MESSAGE);
                 return;
@@ -113,11 +120,15 @@ public class PainelEdicao extends JPanel {
             boolean resultado = (Boolean) salvarBtn.invokeCommand();
 
             if(resultado) {
+                LOGGER.fine("Edição do compromisso ID " + id + " concluída para a interface.");
+
                 JOptionPane.showMessageDialog(null, "Compromisso " + nome +
                         " atualizado com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
 
                 preencherLista(); //Atualizar lista
             } else {
+                LOGGER.fine("O comando de edição retornou falha para o compromisso ID " + id + ".");
+
                 JOptionPane.showMessageDialog(null, "Erro ao atualizar o compromisso " + nome,
                         "ERRO", JOptionPane.ERROR_MESSAGE);
             }
@@ -130,23 +141,31 @@ public class PainelEdicao extends JPanel {
         excluirBTn.setBounds(250, 575, 100, 30);
         excluirBTn.setFocusPainted(false);
         excluirBTn.addActionListener(e -> {
+            LOGGER.fine("Evento: usuário solicitou excluir um compromisso.");
 
             if(listaCompromissos.isSelectionEmpty()) {
+                LOGGER.fine("Exclusão não iniciada: nenhum compromisso foi selecionado.");
+
                 JOptionPane.showMessageDialog(null, "Por favor, selecione um compromisso na lista",
                         "Compromisso faltando", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
             Compromisso c = listaCompromissos.getSelectedValue();
-            excluirBTn.setCommand(new ExcluirCommand(c));
+            long id = c.getId();
 
+            excluirBTn.setCommand(new ExcluirCommand(c));
             boolean resultado = (Boolean) excluirBTn.invokeCommand();
             if(resultado) {
+                LOGGER.fine("Exclusão compromisso ID: " + id + " concluída.");
+
                 JOptionPane.showMessageDialog(null, "Compromisso " + c.getNomeCompromisso() +
                         " excluído com sucesso", "Sucesso", JOptionPane.INFORMATION_MESSAGE);
 
                 preencherLista(); //Atualiza a lista
             } else {
+                LOGGER.fine("Exclusão retornou falha para o compromisso ID: " + id + ".");
+
                 JOptionPane.showMessageDialog(null, "Erro ao excluir o compromisso " +
                         c.getNomeCompromisso(), "ERRO", JOptionPane.ERROR_MESSAGE);
             }
@@ -179,9 +198,13 @@ public class PainelEdicao extends JPanel {
     }
 
     public void preencherLista() {
+        LOGGER.finer("Atualizando a lista de compromissos da tela de edição.");
+
         ArrayList<Compromisso> listaCompleta = (ArrayList<Compromisso>) new ListarCommand().execute();
 
         if(listaCompleta == null) {
+            LOGGER.warning("A lista da tela de edição não conseguiu ser carregada.");
+
             JOptionPane.showMessageDialog(null, "Erro ao listar os valores do banco de dados",
                     "ERRO", JOptionPane.ERROR_MESSAGE);
             return;
@@ -190,6 +213,8 @@ public class PainelEdicao extends JPanel {
         //Atualiza a lista com os novos elementos
         listModel.removeAllElements();
         listModel.addAll(listaCompleta);
+
+        LOGGER.fine("Lista da tela de edição atualizada. Registros carregados: "+ listaCompleta.size());
 
         //Limpa os campos de entrada
         componentes.limpar();

@@ -7,8 +7,11 @@ import model.PrepararLembreteWhatsAppCommand;
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class PainelWhatsapp extends JPanel {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + PainelWhatsapp.class.getName());
 
     private final DefaultListModel<Compromisso> modeloLista;
     private final JList<Compromisso> listaCompromissos;
@@ -41,6 +44,7 @@ public class PainelWhatsapp extends JPanel {
         List<Compromisso> compromissos = new ListarCommand().execute();
 
         if (compromissos == null) {
+            LOGGER.warning("Não foi possível carregar os compromissos pendentes.");
             JOptionPane.showMessageDialog(
                     this,
                     "Não foi possível carregar os compromissos do banco.",
@@ -49,6 +53,8 @@ public class PainelWhatsapp extends JPanel {
             );
             return;
         }
+
+        LOGGER.fine("Compromissos pendentes carregados: " + compromissos.size());
 
         for (Compromisso compromisso : compromissos) {
             modeloLista.addElement(compromisso);
@@ -59,6 +65,7 @@ public class PainelWhatsapp extends JPanel {
         Compromisso compromisso = listaCompromissos.getSelectedValue();
 
         if (compromisso == null) {
+            LOGGER.fine("Abertura cancelada: nenhum compromisso selecionado.");
             JOptionPane.showMessageDialog(
                     this,
                     "Selecione um compromisso.",
@@ -85,6 +92,7 @@ public class PainelWhatsapp extends JPanel {
 
         // Qualquer resposta diferente de SIM cancela a abertura.
         if (resposta != JOptionPane.YES_OPTION) {
+            LOGGER.fine("Usuário cancelou a abertura do WhatsApp.");
             return;
         }
 
@@ -93,8 +101,29 @@ public class PainelWhatsapp extends JPanel {
 
         try {
             botaoComando.invokeCommand();
+            LOGGER.fine("Navegador aberto com o lembrete preparado.");
 
-        } catch (IllegalArgumentException | IllegalStateException e) {
+        } catch (IllegalArgumentException e) {
+            LOGGER.log(
+                    Level.WARNING,
+                    "Dados inválidos para preparar o lembrete do WhatsApp.",
+                    e
+            );
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Não foi possível abrir o WhatsApp",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+        } catch (IllegalStateException e) {
+            LOGGER.log(
+                    Level.SEVERE,
+                    "Falha ao abrir o navegador para o WhatsApp.",
+                    e
+            );
+
             JOptionPane.showMessageDialog(
                     this,
                     e.getMessage(),
@@ -102,5 +131,6 @@ public class PainelWhatsapp extends JPanel {
                     JOptionPane.ERROR_MESSAGE
             );
         }
+
     }
 }

@@ -8,11 +8,15 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.logging.Logger;
 
 public class LembreteWhatsAppService {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + LembreteWhatsAppService.class.getName());
+
     private static final String BASE_URI = "https://wa.me/";
 
     public static void abrirConversa(Compromisso compromisso) throws IOException, URISyntaxException {
+        LOGGER.finer("Iniciando preparação da conversa do WhatsApp.");
 
         // Valida os dados necessários e retorna o telefone só com dígitos.
         String telefone = validarCompromisso(compromisso);
@@ -42,8 +46,12 @@ public class LembreteWhatsAppService {
             );
         }
 
+        LOGGER.finer("Solicitando ao sistema a abertura do navegador.");
+
         // Abre a conversa no Whatsapp com o texto preenchido;
         desktop.browse(endereco);
+        LOGGER.fine("Solicitação de abertura do navegador concluída.");
+
     }
 
     private static String validarCompromisso(Compromisso compromisso) {
