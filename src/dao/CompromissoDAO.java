@@ -8,10 +8,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class CompromissoDAO {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + CompromissoDAO.class.getName());
 
     public static boolean inserir(Compromisso c) {
+        LOGGER.finer("Iniciando cadastro de compromisso.");
 
         try(Connection connection = Conexao.getConexao()) {
 
@@ -28,15 +32,16 @@ public class CompromissoDAO {
             statement.setBoolean(7, c.isSituacao());
             statement.execute();
 
-            System.out.println("Compromisso " + c.getNomeCompromisso() + " registrado com sucesso.");
+            LOGGER.fine("Cadastro de compromisso concluído.");
             return true;
         } catch(SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.SEVERE, "Falha ao cadastrar compromisso no banco.", e);
             return false;
         }
     }
 
     public static List<Compromisso> listarTodos() {
+        LOGGER.finer("Iniciando consulta de todos os compromissos.");
 
         try(Connection connection = Conexao.getConexao()) {
 
@@ -54,15 +59,19 @@ public class CompromissoDAO {
                 retorno.add(c);
             }
 
+            LOGGER.fine("Consulta de todos os compromissos concluída. Registros encontrados: " + retorno.size());
+
             return retorno;
 
         } catch(SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.SEVERE, "Falha ao consultar todos os compromissos.", e);
             return null;
         }
     }
 
     public static boolean atualizar(Compromisso c) {
+        LOGGER.finer("Iniciando atualização do compromisso ID " + c.getId() + ".");
+
         try(Connection conexao = Conexao.getConexao()) {
 
             String sql = "UPDATE compromisso SET nome=?, descricao=?, data=?, horario=?, nomeContato=?, telefone=?, " +
@@ -78,30 +87,43 @@ public class CompromissoDAO {
             statement.setBoolean(7, c.isSituacao());
             statement.setLong(8, c.getId());
             statement.executeUpdate();
+
+            LOGGER.fine("Atualização do compromisso ID " + c.getId() + " concluída.");
+
             return true;
 
         } catch(SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.SEVERE, "Falha ao atualizar o compromisso ID " + c.getId() + ".", e);
+
             return false;
         }
     }
 
     public static boolean excluir(Compromisso c) {
+        LOGGER.finer("Iniciando exclusão do compromisso ID " + c.getId() + ".");
+
         try(Connection conexao = Conexao.getConexao()) {
 
             String sql = "DELETE FROM compromisso WHERE id = ?;";
             PreparedStatement statement = conexao.prepareStatement(sql);
             statement.setLong(1, c.getId());
             statement.executeUpdate();
+
+
+            LOGGER.fine("Exclusão do compromisso ID " + c.getId() + " concluída.");
+
             return true;
 
         } catch(SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.SEVERE, "Falha ao excluir o compromisso ID " + c.getId() + ".", e);
             return false;
         }
     }
 
     public static List<Compromisso> listarComFiltro(String ordem, String filtro, String pesquisa) {
+        LOGGER.finer("Iniciando consulta filtrada. Ordem: " + ordem + ", filtro: " + filtro
+                        + ", pesquisa informada: " + !pesquisa.isEmpty() + ".");
+
         try(Connection conexao = Conexao.getConexao()) {
 
             //Montando SQL de consulta:
@@ -155,10 +177,12 @@ public class CompromissoDAO {
                 retorno.add(c);
             }
 
+            LOGGER.fine("Consulta filtrada concluída. Registros encontrados: " + retorno.size());
+
             return retorno;
 
         } catch(SQLException e) {
-            System.out.println(e.getMessage());
+            LOGGER.log(Level.SEVERE, "Falha ao consultar compromissos com filtro.", e);
             return null;
         }
     }

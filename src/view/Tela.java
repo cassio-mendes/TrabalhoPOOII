@@ -1,5 +1,7 @@
 package view;
 
+import logging.ConfiguracaoLogger;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -36,6 +38,10 @@ public class Tela extends JFrame {
                 editarTab.preencherLista();
             else if(menu.getSelectedIndex() == 2)
                 consultarTab.consultar();
+            else if (menu.getSelectedIndex() == 3)
+                compromissosTab.carregarCompromissos();
+            else if (menu.getSelectedIndex() == 4)
+                logTab.atualizarLogs();
         });
 
         this.add(menu);
@@ -44,6 +50,8 @@ public class Tela extends JFrame {
     }
 
     static void main() {
+        ConfiguracaoLogger.inicializar();
+
         SwingUtilities.invokeLater(() -> new Tela("Gerenciador de Compromissos"));
     }
 

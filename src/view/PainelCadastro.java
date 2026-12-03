@@ -6,8 +6,10 @@ import model.Compromisso;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.logging.Logger;
 
 public class PainelCadastro extends JPanel {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + PainelCadastro.class.getName());
 
     private PainelComponentes componentes;
 
@@ -26,6 +28,9 @@ public class PainelCadastro extends JPanel {
         cadastrarBtn.setFocusPainted(false);
         cadastrarBtn.setBounds(150, 340, 125, 30);
         cadastrarBtn.addActionListener(e -> {
+            // Registra o ação de click sem incluir os valores preenchidos.
+            LOGGER.fine("Evento: usuário solicitou o cadastro de compromisso.");
+
             //Cadastro de compromisso:
             String nome = componentes.getNome();
             String data = componentes.getData();
@@ -39,6 +44,7 @@ public class PainelCadastro extends JPanel {
 
                 JOptionPane.showMessageDialog(null, "Por favor, preencha todos os dados do " +
                         "compromisso (a descrição é opcional)", "Dados faltando", JOptionPane.WARNING_MESSAGE);
+
             } else {
                 String descricao = componentes.getDescricao(); //Pode ser uma String vazia
                 Compromisso compromisso = new Compromisso(nome, descricao, data, horario, contato, telefone);
@@ -47,11 +53,15 @@ public class PainelCadastro extends JPanel {
                 boolean result = (Boolean) cadastrarBtn.invokeCommand();
 
                 if(result) {
+                    LOGGER.fine("Sucesso no cadastro do compromisso.");
+
                     JOptionPane.showMessageDialog(null, "Novo compromisso registrado!",
                             "Sucesso!", JOptionPane.INFORMATION_MESSAGE);
 
                     componentes.limpar();
                 } else {
+                    LOGGER.warning("Falha no cadastro do compromisso.");
+
                     JOptionPane.showMessageDialog(null, "Erro ao registrar novo compromisso...",
                             "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
@@ -64,7 +74,10 @@ public class PainelCadastro extends JPanel {
         limparBtn.setBackground(Color.WHITE);
         limparBtn.setFocusPainted(false);
         limparBtn.setBounds(340, 340, 120, 30);
-        limparBtn.addActionListener(e -> componentes.limpar());
+        limparBtn.addActionListener(e -> {
+            LOGGER.fine("Evento: usuário limpou os campos do cadastro.");
+            componentes.limpar();
+        });
         this.add(limparBtn);
     }
 

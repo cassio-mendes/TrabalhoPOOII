@@ -7,8 +7,11 @@ import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.text.ParseException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class PainelComponentes extends JPanel {
+    private static final Logger LOGGER = Logger.getLogger("compromissos." + PainelComponentes.class.getName());
 
     //Dimensões do painel
     public static final int LARGURA = 542;
@@ -83,6 +86,8 @@ public class PainelComponentes extends JPanel {
             resetarCamposIncompletos(dataField);
             this.add(dataField);
         } catch(ParseException e) {
+            LOGGER.log(Level.SEVERE, "Falha ao configurar a máscara do campo de data.", e);
+
             JOptionPane.showMessageDialog(this, "ERRO no campo de data", "ERRO",
                     JOptionPane.ERROR_MESSAGE);
             System.err.println(e.getMessage());
@@ -105,6 +110,8 @@ public class PainelComponentes extends JPanel {
             resetarCamposIncompletos(horarioField);
             this.add(horarioField);
         } catch(ParseException e) {
+            LOGGER.log(Level.SEVERE, "Falha ao configurar a máscara do campo de horário.", e);
+
             JOptionPane.showMessageDialog(this, "ERRO no campo do horário", "ERRO",
                     JOptionPane.ERROR_MESSAGE);
             System.err.println(e.getMessage());
@@ -138,6 +145,8 @@ public class PainelComponentes extends JPanel {
             resetarCamposIncompletos(telefoneField);
             this.add(telefoneField);
         } catch(ParseException e) {
+            LOGGER.log(Level.SEVERE, "Falha ao configurar a máscara do campo de telefone.", e);
+
             JOptionPane.showMessageDialog(this, "ERRO no campo de telefone", "ERRO",
                     JOptionPane.ERROR_MESSAGE);
             System.err.println(e.getMessage());
